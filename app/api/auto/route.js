@@ -6,69 +6,130 @@ const authLib = require('../../../lib/auth');
 const DUCKMAIL_BASE = 'https://api.duckmail.sbs';
 
 // ===========================
-// DUCKMAIL HELPERS
+// SAFE FETCH + PARSE
+// ===========================
+async function safeFetch(url, options = {}) {
+  const res = await fetch(url, options);
+  const text = await res.text();
+
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch (_) {
+    json = null;
+  }
+
+  return {
+    ok: res.ok,
+    status: res.status,
+    json,
+    text,
+    headers: res.headers,
+  };
+}
+
+// ===========================
+// DUCKMAIL
 // ===========================
 async function createDuckMailAccount() {
-  const domainRes = await fetch(`${DUCKMAIL_BASE}/domains`);
-  const domainData = await domainRes.json();
-  const domains = domainData['hydra:member'] || [];
-  if (!domains.length) throw new Error('DuckMail: tidak ada domain tersedia');
+  // 1. Ambil domains
+  const domRes = await safeFetch(`${DUCKMAIL_BASE}/domains`);
+  if (!domRes.ok || !domRes.json) {
+    throw new Error(
+      `DuckMail /domains gagal: HTTP ${domRes.status} | ${domRes.text.slice(0, 200)}`
+    );
+  }
+
+  const domains = domRes.json['hydra:member'] || domRes.json.data || [];
+  if (!domains.length) {
+    throw new Error('DuckMail: tidak ada domain tersedia');
+  }
 
   const domain = domains[0].domain;
   const username = 'neo' + crypto.randomBytes(5).toString('hex');
   const address = `${username}@${domain}`;
   const password = crypto.randomBytes(12).toString('base64url') + 'X1!';
 
-  const createRes = await fetch(`${DUCKMAIL_BASE}/accounts`, {
+  // 2. Create account
+  const createRes = await safeFetch(`${DUCKMAIL_BASE}/accounts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address, password }),
   });
 
   if (!createRes.ok) {
-    const errText = await createRes.text();
-    throw new Error(`DuckMail gagal membuat akun: ${errText}`);
+    throw new Error(
+      `DuckMail /accounts gagal: HTTP ${createRes.status} | ${createRes.text.slice(0, 200)}`
+    );
   }
 
-  const tokenRes = await fetch(`${DUCKMAIL_BASE}/token`, {
+  // 3. Login → token
+  const tokRes = await safeFetch(`${DUCKMAIL_BASE}/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address, password }),
   });
-  const tokenData = await tokenRes.json();
-  if (!tokenData.token) throw new Error('DuckMail: gagal mendapatkan token');
 
-  return { address, password, token: tokenData.token };
+  if (!tokRes.ok || !tokRes.json?.token) {
+    throw new Error(
+      `DuckMail /token gagal: HTTP ${tokRes.status} | ${tokRes.text.slice(0, 200)}`
+    );
+  }
+
+  return {
+    address,
+    password,
+    token: tokRes.json.token,
+  };
 }
 
 async function pollDuckMailInbox(token, filterFn, maxMs = 90000, stepMs = 4000) {
   const start = Date.now();
+  let attempt = 0;
 
   while (Date.now() - start < maxMs) {
+    attempt++;
     try {
-      const res = await fetch(`${DUCKMAIL_BASE}/messages`, {
+      const res = await safeFetch(`${DUCKMAIL_BASE}/messages`, {
         headers: { authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
-      const messages = data['hydra:member'] || [];
 
-      if (messages.length > 0) {
-        const match = messages.find(filterFn);
-        if (match) {
-          const detailRes = await fetch(`${DUCKMAIL_BASE}/messages/${match.id}`, {
-            headers: { authorization: `Bearer ${token}` },
-          });
-          return await detailRes.json();
+      // Token expired / unauthorized → stop
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('DuckMail: token kadaluarsa / unauthorized');
+      }
+
+      if (res.ok && res.json) {
+        const messages = res.json['hydra:member'] || res.json.data || [];
+
+        if (messages.length > 0) {
+          const match = messages.find(filterFn);
+          if (match) {
+            const detail = await safeFetch(
+              `${DUCKMAIL_BASE}/messages/${match.id}`,
+              { headers: { authorization: `Bearer ${token}` } }
+            );
+            if (detail.ok && detail.json) {
+              return detail.json;
+            }
+          }
         }
       }
-    } catch (_) {
-      // retry
+      // Kalau error sementara (rate limit 429 / 5xx) → lanjut polling
+    } catch (e) {
+      // Kalau error fatal (unauthorized), lempar keluar
+      if (e.message.includes('kadaluarsa') || e.message.includes('unauthorized')) {
+        throw e;
+      }
+      // Selain itu → retry
     }
 
     await new Promise((r) => setTimeout(r, stepMs));
   }
 
-  throw new Error('Timeout: email tidak masuk dalam ' + (maxMs / 1000) + 's');
+  throw new Error(
+    `Timeout: email tidak masuk dalam ${maxMs / 1000}s (${attempt} percobaan)`
+  );
 }
 
 function extractOobCode(message) {
@@ -109,14 +170,18 @@ router.post('/', async (req, res) => {
 
     // 2. Kirim magic link
     push('send', 'mengirim magic link...');
-    await authLib.link(email);
+    try {
+      await authLib.link(email);
+    } catch (e) {
+      throw new Error(`Firebase link gagal: ${e.message}`);
+    }
 
-    // 3. Polling inbox
+    // 3. Polling
     push('wait', 'menunggu email masuk...');
     const message = await pollDuckMailInbox(
       mailToken,
       (m) => {
-        const from = (m.from?.address || '').toLowerCase();
+        const from = (m.from?.address || m.from || '').toLowerCase();
         return from.includes('firebase') ||
                from.includes('alight') ||
                from.includes('noreply');
@@ -160,17 +225,14 @@ router.post('/', async (req, res) => {
         ? `premium aktif untuk ${email}`
         : `login berhasil, tapi aktivasi premium gagal: ${premium.why}`,
       data: {
-        // Kredensial email
         email,
         emailPassword: mailPassword,
         emailToken: mailToken,
         inboxViewerUrl: `/inbox.html?token=${encodeURIComponent(mailToken)}`,
 
-        // Akun AM
         uid: v.uid,
         isNewUser: v.baru,
 
-        // Premium status
         premium: premium.ok,
         status: premium.ok ? 'ACTIVE' : 'INACTIVE',
         membershipStatus: premium.ok ? 'PREMIUM_ACTIVE' : 'LOGIN_ONLY',
@@ -185,12 +247,10 @@ router.post('/', async (req, res) => {
         }),
         validUntilTimestamp: until.getTime(),
 
-        // Token
         idToken: v.id,
         refreshToken: v.ref,
         tokenType: 'Bearer',
 
-        // Debug
         premiumError: premium.ok ? null : premium.why,
       },
       log,
