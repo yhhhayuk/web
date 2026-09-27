@@ -1,177 +1,222 @@
-const express = require('express')
-const auth = require('../../../lib/auth')
-const { friendlyFirebaseError } = require('../../../lib/errors')
-const { incrementStats, getStats } = require('../../../lib/stats')
-const fetch = require('node-fetch')
-const crypto = require('crypto')
+const express = require('express');
+const router = express.Router();
+const crypto = require('crypto');
+const authLib = require('../../../lib/auth');   // ✅ import dari kode lama
 
-const router = express.Router()
+const MAILTM_BASE = 'https://api.mail.tm';
 
-const MAILTM_BASE = 'https://api.mail.tm'
+// ===========================
+// HELPERS
+// ===========================
+function randomIp() {
+  return `${Math.floor(Math.random()*255)+1}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+}
 
-// Create a temporary mail.tm account
+// Headers untuk mail.tm (TIDAK perlu certificate Alight di sini)
+function mailHeaders() {
+  const ip = randomIp();
+  return {
+    'content-type': 'application/json',
+    'user-agent': 'Mozilla/5.0',
+    'x-forwarded-for': ip,
+    'x-real-ip': ip,
+  };
+}
+
+// ===========================
+// MAIL.TM
+// ===========================
 async function createMailAccount() {
-  const domainRes = await fetch(`${MAILTM_BASE}/domains`)
-  const domainData = await domainRes.json()
-  const domains = domainData['hydra:member'] || domainData.data || []
-  if (!domains.length) throw new Error('mail.tm: no domains available')
+  const domainRes = await fetch(`${MAILTM_BASE}/domains`, { headers: mailHeaders() });
+  const domainData = await domainRes.json();
+  const domains = domainData['hydra:member'] || domainData.data || [];
+  if (!domains.length) throw new Error('mail.tm: no domains available');
 
-  const domain = domains[0].domain
-  const username = 'neo' + crypto.randomBytes(5).toString('hex')
-  const address = `${username}@${domain}`
-  const password = crypto.randomBytes(12).toString('base64url') + 'X1!'
+  const domain = domains[0].domain;
+  const username = 'yactivatemail' + crypto.randomBytes(5).toString('hex');
+  const address = `${username}@${domain}`;
+  const password = crypto.randomBytes(12).toString('base64url') + 'YHH';
 
   const createRes = await fetch(`${MAILTM_BASE}/accounts`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ address, password })
-  })
+    headers: mailHeaders(),
+    body: JSON.stringify({ address, password }),
+  });
+
   if (!createRes.ok) {
-    const err = await createRes.json()
-    throw new Error(`mail.tm create failed: ${JSON.stringify(err)}`)
+    const err = await createRes.text();
+    throw new Error(`mail.tm create failed: ${err}`);
   }
 
-  // Get auth token
   const tokenRes = await fetch(`${MAILTM_BASE}/token`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ address, password })
-  })
-  const tokenData = await tokenRes.json()
-  if (!tokenData.token) throw new Error('mail.tm: failed to get token')
+    headers: mailHeaders(),
+    body: JSON.stringify({ address, password }),
+  });
+  const tokenData = await tokenRes.json();
+  if (!tokenData.token) throw new Error('mail.tm: failed to get token');
 
-  return { address, token: tokenData.token }
+  return { address, password, token: tokenData.token };
 }
 
-// Poll mail.tm inbox for new messages
-async function pollMailInbox(token, timeoutMs = 90000, intervalMs = 4000) {
-  const start = Date.now()
-  while (Date.now() - start < timeoutMs) {
+async function pollInbox(token, filterFn, maxMs = 90000, stepMs = 4000) {
+  const start = Date.now();
+
+  while (Date.now() - start < maxMs) {
     try {
-      const r = await fetch(`${MAILTM_BASE}/messages`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-      const d = await r.json()
-      const msgs = d['hydra:member'] || d.data || []
-      if (msgs.length > 0) {
-        return { ok: true, messageId: msgs[0].id }
+      const res = await fetch(`${MAILTM_BASE}/messages`, {
+        headers: { ...mailHeaders(), authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      const messages = data['hydra:member'] || [];
+
+      if (messages.length > 0) {
+        const match = messages.find(filterFn);
+        if (match) {
+          const detailRes = await fetch(`${MAILTM_BASE}/messages/${match.id}`, {
+            headers: { ...mailHeaders(), authorization: `Bearer ${token}` },
+          });
+          return await detailRes.json();
+        }
       }
-    } catch {}
-    await new Promise(res => setTimeout(res, intervalMs))
+    } catch (_) {}
+
+    await new Promise((r) => setTimeout(r, stepMs));
   }
-  return { ok: false, why: 'inbox timeout — email tidak ditemukan dalam 90 detik' }
+
+  throw new Error('Timeout: email tidak masuk dalam ' + (maxMs / 1000) + 's');
 }
 
-// Get raw email content and extract oobCode from the Firebase link
-async function extractAuthUrl(token, messageId) {
-  const r = await fetch(`${MAILTM_BASE}/messages/${messageId}/download`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  })
-  const raw = await r.text()
+function extractOobCode(message) {
+  const textParts = [];
+  if (typeof message.text === 'string') textParts.push(message.text);
+  if (typeof message.html === 'string') textParts.push(message.html);
+  if (Array.isArray(message.html)) textParts.push(message.html.join('\n'));
 
-  // Join MIME-continuation lines (quoted-printable: = at end of line)
-  let joined = raw.replace(/=\r?\n/g, '')
-  // Decode =3D (quoted-printable for "=")
-  joined = joined.replace(/=3D/g, '=')
+  const full = textParts.join('\n');
 
-  // Extract oobCode directly from the joined text
-  const codeMatch = joined.match(/oobCode(?:%3D|=)([a-zA-Z0-9_-]+)/i)
-  if (codeMatch) return codeMatch[1]
+  const m1 = full.match(/oobCode=([A-Za-z0-9_\-]+)/);
+  if (m1) return m1[1];
 
-  throw new Error('link verifikasi tidak ditemukan di email')
+  const m2 = full.match(/oobCode%3D([A-Za-z0-9_\-]+)/i);
+  if (m2) return decodeURIComponent(m2[1]);
+
+  return null;
 }
 
-function makeUsername() {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
-  let u = 'neo'
-  for (let i = 0; i < 6; i++) u += chars[Math.floor(Math.random() * chars.length)]
-  return u
-}
-
-// POST /api/auto — One-click full automation
+// ===========================
+// HANDLER
+// ===========================
 router.post('/', async (req, res) => {
-  const log = []
-  const push = (step, msg) => log.push({ step, message: msg, at: new Date().toISOString() })
+  const log = [];
+  const push = (step, message) => {
+    log.push({ step, message });
+    console.log(`[auto] ${step}: ${message}`);
+  };
 
   try {
-    // Step 1: Create temp email via mail.tm
-    push('init', 'membuat email sementara...')
-    const { address: email, token: mailToken } = await createMailAccount()
-    push('email', `email dibuat: ${email}`)
+    // 1. Bikin email mail.tm
+    push('inbox', 'membuat email sementara...');
+    const { address: email, password: mailPassword, token: mailToken } =
+      await createMailAccount();
 
-    // Step 2: Send magic link
-    push('link', 'mengirim magic link...')
-    const lr = await auth.link(email)
-    if (!lr.ok) {
-      push('error', `link gagal: ${friendlyFirebaseError(lr.why)}`)
-      return res.json({ success: false, message: friendlyFirebaseError(lr.why), log })
+    push('inbox', `email: ${email}`);
+    push('inbox', `password: ${mailPassword}`);
+
+    // 2. Kirim magic link Firebase
+    push('send', 'mengirim magic link...');
+    await authLib.link(email);
+
+    // 3. Polling inbox
+    push('wait', 'menunggu email masuk...');
+    const message = await pollInbox(
+      mailToken,
+      (m) => {
+        const from = (m.from?.address || m.from || '').toLowerCase();
+        return from.includes('firebase') ||
+               from.includes('alight') ||
+               from.includes('noreply');
+      },
+      90000,
+      4000
+    );
+
+    push('email', `email masuk: ${message.subject || '(no subject)'}`);
+
+    // 4. Ekstrak oobCode
+    const oobCode = extractOobCode(message);
+    if (!oobCode) {
+      throw new Error('oobCode tidak ditemukan di body email');
     }
-    push('link', 'link terkirim, menunggu inbox...')
+    push('extract', 'oobCode ditemukan');
 
-    // Step 3: Poll inbox
-    push('poll', 'menunggu email masuk (~30-60 detik)...')
-    const inbox = await pollMailInbox(mailToken, 90000, 4000)
-    if (!inbox.ok) {
-      push('error', inbox.why)
-      return res.json({ success: false, message: inbox.why, log })
-    }
-    push('poll', 'email diterima, mengekstrak link...')
-
-    // Step 4: Extract auth URL or oobCode
-    const authLink = await extractAuthUrl(mailToken, inbox.messageId)
-    push('extract', `link ditemukan: ${authLink.slice(0, 40)}...`)
-
-    // Step 5: Verify
-    push('verify', 'memverifikasi link...')
-    const v = await auth.auth(email, authLink)
+    // 5. Verify magic link
+    push('verify', 'memverifikasi link...');
+    const v = await authLib.auth(email, oobCode);
     if (!v.ok) {
-      push('error', `verifikasi gagal: ${friendlyFirebaseError(v.why)}`)
-      return res.json({ success: false, message: friendlyFirebaseError(v.why), log })
+      throw new Error(`Verifikasi gagal: ${v.why}`);
     }
-    push('verify', 'verifikasi berhasil')
+    push('verify', 'verifikasi berhasil');
 
-    // Step 6: Activate premium
-    push('premium', 'mengaktifkan premium...')
-    const premium = await auth.pro(v.id)
-    const stats = premium.ok ? incrementStats() : getStats()
-
-    const now = new Date()
-    const until = new Date(now)
-    until.setFullYear(until.getFullYear() + 1)
+    // 6. Aktifkan premium — PAKAI fungsi asli dari lib/auth.js
+    push('premium', 'mengaktifkan premium...');
+    const premium = await authLib.pro(v.id);
 
     if (premium.ok) {
-      push('done', 'premium aktif!')
+      push('premium', 'premium aktif!');
     } else {
-      push('warn', `login berhasil, premium error: ${premium.why}`)
+      push('premium', `gagal: ${premium.why}`);
     }
 
-    return res.json({
+    push('done', premium.ok ? 'selesai ✓' : 'selesai (dengan error)');
+
+    // 7. Response lengkap
+    const now = new Date();
+    const until = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+
+    res.json({
       success: premium.ok,
       message: premium.ok
         ? `premium aktif untuk ${email}`
         : `login berhasil, tapi aktivasi premium gagal: ${premium.why}`,
       data: {
-        stats,
         email,
+        emailPassword: mailPassword,
+        mailboxUrl: 'https://mail.tm',
+
         uid: v.uid,
-        orderId: premium.order || null,
+        isNewUser: v.baru,
+
+        premium: premium.ok,
         status: premium.ok ? 'ACTIVE' : 'INACTIVE',
         membershipStatus: premium.ok ? 'PREMIUM_ACTIVE' : 'LOGIN_ONLY',
         planName: 'Alight Motion Pro / Member',
         subscriptionType: 'Yearly VIP License',
+        orderId: premium.order || null,
         activatedAt: now.toISOString(),
-        validUntil: until.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }),
+        validUntil: until.toLocaleDateString('id-ID', {
+          year: 'numeric', month: 'long', day: 'numeric',
+        }),
+        validUntilTimestamp: until.getTime(),
+
         idToken: v.id,
         refreshToken: v.ref,
-        isNewUser: v.baru,
-        premiumError: premium.ok ? null : premium.why
-      },
-      log
-    })
-  } catch (e) {
-    push('error', e.message)
-    return res.status(500).json({ success: false, message: e.message, log })
-  }
-})
+        tokenType: 'Bearer',
 
-module.exports = router
+        premiumError: premium.ok ? null : premium.why,
+      },
+      log,
+    });
+  } catch (e) {
+    console.error('[auto] FATAL:', e);
+    push('error', e.message);
+
+    res.status(500).json({
+      success: false,
+      message: e.message,
+      log,
+    });
+  }
+});
+
+module.exports = router;
