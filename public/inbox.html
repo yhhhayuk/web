@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox Viewer · Yactivate</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #070908;
+  color: #edf5ee;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 32px 18px;
+  min-height: 100vh;
+}
+.wrap { max-width: 800px; margin: 0 auto; }
+
+h1 {
+  font-size: 24px;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+h1 span { color: #69d879; }
+p.sub { color: #87948a; font-size: 13px; margin-bottom: 24px; }
+
+.box {
+  background: #111612;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  color: #87948a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(0,0,0,.22);
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 10px;
+  color: #edf5ee;
+  outline: none;
+  font-family: monospace;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+input:focus { border-color: rgba(105,216,121,.5); }
+
+button {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #83e78d, #4fbe5d);
+  color: #071009;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .18s;
+}
+button:hover { transform: translateY(-1px); }
+button:disabled { opacity: .5; cursor: wait; }
+
+.msg {
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  margin-top: 12px;
+  display: none;
+}
+.msg.err {
+  display: block;
+  color: #ef6262;
+  background: rgba(224,82,82,.07);
+  border: 1px solid rgba(224,82,82,.15);
+}
+.msg.ok {
+  display: block;
+  color: #69d879;
+  background: rgba(105,216,121,.07);
+  border: 1px solid rgba(105,216,121,.15);
+}
+
+/* Email list */
+.email {
+  padding: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.075);
+  cursor: pointer;
+  transition: .15s;
+}
+.email:hover { background: rgba(255,255,255,.018); }
+.email:last-child { border-bottom: none; }
+.email-from { color: #69d879; font-size: 12px; font-weight: 600; }
+.email-subject { font-size: 14px; margin: 4px 0; font-weight: 600; }
+.email-intro { color: #87948a; font-size: 12px; }
+.email-date { color: #5d675f; font-size: 11px; margin-top: 4px; }
+
+/* Email detail */
+.detail-body {
+  padding: 16px;
+  background: rgba(0,0,0,.22);
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 500px;
+  overflow-y: auto;
+}
+.detail-body a {
+  color: #69d879;
+  word-break: break-all;
+}
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: #5d675f;
+  font-size: 13px;
+}
+
+.hint {
+  color: #5d675f;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.hint code {
+  background: rgba(255,255,255,.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 11px;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>📬 Inbox <span>Viewer</span></h1>
+  <p class="sub">Lihat email sementara dari DuckMail</p>
+
+  <div class="box">
+    <label>Access Token</label>
+    <input id="token" type="text" placeholder="paste token di sini...">
+    <button id="load">Muat Inbox</button>
+    <div id="msg" class="msg"></div>
+    <div class="hint">
+      Token bisa kamu dapat setelah menjalankan <b>Auto Premium</b>.
+      Copy nilainya dari field <code>emailToken</code>.
+    </div>
+  </div>
+
+  <div class="box" id="listBox" style="display:none">
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Ambil token dari URL (?token=xxx) kalau ada
+const urlParams = new URLSearchParams(location.search);
+const urlToken = urlParams.get('token');
+if (urlToken) $('token').value = urlToken;
+
+// Save ke localStorage
+const saved = localStorage.getItem('duckmail_token');
+if (saved && !urlToken) $('token').value = saved;
+
+function say(text, ok) {
+  const m = $('msg');
+  m.textContent = text;
+  m.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : '');
+}
+
+async function loadInbox() {
+  const token = $('token').value.trim();
+  if (!token) return say('Token wajib diisi', false);
+
+  localStorage.setItem('duckmail_token', token);
+  say('Memuat...', true);
+  $('load').disabled = true;
+  $('listBox').style.display = 'none';
+
+  try {
+    const res = await fetch('/api/inbox?token=' + encodeURIComponent(token));
+    const data = await res.json();
+
+    if (!data.success) {
+      say(data.message || 'Gagal memuat inbox', false);
+      return;
+    }
+
+    say('', true);
+    renderList(data.messages);
+    $('listBox').style.display = 'block';
+  } catch (e) {
+    say('Koneksi gagal: ' + e.message, false);
+  } finally {
+    $('load').disabled = false;
+  }
+}
+
+function renderList(messages) {
+  const list = $('list');
+  list.innerHTML = '';
+
+  if (!messages.length) {
+    list.innerHTML = '<div class="empty">Inbox kosong — belum ada email masuk.</div>';
+    return;
+  }
+
+  messages.forEach((m) => {
+    const div = document.createElement('div');
+    div.className = 'email';
+    div.innerHTML = `
+      <div class="email-from">${escapeHtml(m.from)}</div>
+      <div class="email-subject">${escapeHtml(m.subject)}</div>
+      <div class="email-intro">${escapeHtml(m.intro || '')}</div>
+      <div class="email-date">${formatDate(m.createdAt)}</div>
+    `;
+    div.onclick = () => loadDetail(m.id, div);
+    list.appendChild(div);
+  });
+}
+
+async function loadDetail(id, el) {
+  // Kalau sudah ada detail, hapus (toggle)
+  const existing = el.querySelector('.detail-body');
+  if (existing) { existing.remove(); return; }
+
+  el.insertAdjacentHTML('beforeend', '<div class="detail-body">Memuat...</div>');
+
+  try {
+    const token = $('token').value.trim();
+    const res = await fetch(`/api/inbox/${id}?token=${encodeURIComponent(token)}`);
+    const data = await res.json();
+
+    const box = el.querySelector('.detail-body');
+    if (!data.success) {
+      box.textContent = 'Gagal memuat: ' + (data.message || 'unknown');
+      return;
+    }
+
+    const m = data.message;
+    const body = m.text || m.html || '(kosong)';
+    box.innerHTML = formatBody(body);
+  } catch (e) {
+    el.querySelector('.detail-body').textContent = 'Error: ' + e.message;
+  }
+}
+
+function formatBody(body) {
+  // Convert URL jadi clickable
+  const escaped = escapeHtml(body);
+  return escaped.replace(
+    /(https?:\/\/[^\s]+)/g,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>'
+  );
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+$('load').onclick = loadInbox;
+$('token').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') loadInbox();
+});
+
+// Auto-load kalau ada token dari URL
+if (urlToken) loadInbox();
+</script>
+
+</body>
+</html>
