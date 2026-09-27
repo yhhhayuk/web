@@ -1,0 +1,2072 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yahaha — Activate</title>
+
+<style>
+:root {
+  --bg: #070908;
+  --bg-soft: #0b0f0c;
+  --panel: rgba(17, 22, 18, .78);
+  --panel-solid: #101510;
+  --line: rgba(255,255,255,.075);
+  --line-hover: rgba(117,220,126,.28);
+
+  --txt: #edf5ee;
+  --dim: #87948a;
+  --muted: #5d675f;
+
+  --acc: #69d879;
+  --acc-2: #42b957;
+  --acc-dim: rgba(105,216,121,.13);
+
+  --red: #ef6262;
+  --blue: #6e9cff;
+
+  --radius: 18px;
+  --shadow: 0 20px 70px rgba(0,0,0,.38);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(105,216,121,.075), transparent 32%),
+    radial-gradient(circle at 90% 15%, rgba(75,125,255,.045), transparent 28%),
+    var(--bg);
+
+  color: var(--txt);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 42px 18px 70px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+}
+
+/* =========================
+   SVG ICON
+========================= */
+
+.icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-lg {
+  width: 22px;
+  height: 22px;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+
+  padding: 0 3px 24px;
+  margin-bottom: 24px;
+
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-mark {
+  width: 43px;
+  height: 43px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 13px;
+
+  color: #071009;
+
+  background: linear-gradient(
+    145deg,
+    #8be696,
+    #43b955
+  );
+
+  box-shadow:
+    0 0 35px rgba(105,216,121,.16),
+    inset 0 1px rgba(255,255,255,.3);
+}
+
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+.brand h1 {
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.brand h1 span {
+  color: var(--acc);
+}
+
+.brand p {
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 11px;
+
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  color: var(--dim);
+  font-size: 11px;
+
+  background: rgba(255,255,255,.018);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+
+  padding: 32px;
+
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(105,216,121,.075),
+      transparent 45%
+    ),
+    var(--panel);
+
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+
+  margin-bottom: 18px;
+}
+
+.hero::after {
+  content: "";
+
+  position: absolute;
+  width: 190px;
+  height: 190px;
+
+  right: -80px;
+  top: -100px;
+
+  border-radius: 50%;
+
+  background: rgba(105,216,121,.08);
+  filter: blur(25px);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  color: var(--acc);
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+
+  margin-bottom: 13px;
+}
+
+.hero h2 {
+  font-size: 27px;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  margin-bottom: 10px;
+}
+
+.hero p {
+  max-width: 650px;
+  color: var(--dim);
+  line-height: 1.8;
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  position: relative;
+
+  padding: 20px;
+
+  border: 1px solid var(--line);
+  border-radius: 15px;
+
+  background: var(--panel);
+
+  transition:
+    border-color .2s,
+    transform .2s;
+}
+
+.stat:hover {
+  border-color: var(--line-hover);
+  transform: translateY(-2px);
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 9px;
+}
+
+.stat h3 {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-icon {
+  width: 31px;
+  height: 31px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 9px;
+
+  color: var(--acc);
+  background: var(--acc-dim);
+}
+
+.stat .value {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.03em;
+}
+
+/* =========================
+   PANELS
+========================= */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+
+  padding: 25px;
+  margin-bottom: 18px;
+
+  backdrop-filter: blur(16px);
+  box-shadow: 0 15px 50px rgba(0,0,0,.16);
+
+  animation: panelIn .35s ease both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+
+  margin-bottom: 7px;
+}
+
+.panel .hint {
+  color: var(--dim);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   AUTO
+========================= */
+
+.auto-panel {
+  position: relative;
+  overflow: hidden;
+
+  padding: 31px;
+
+  border: 1px solid rgba(105,216,121,.3);
+  border-radius: 20px;
+
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(105,216,121,.1),
+      transparent 50%
+    ),
+    var(--panel);
+
+  text-align: center;
+
+  margin-bottom: 18px;
+
+  box-shadow:
+    0 20px 70px rgba(0,0,0,.25),
+    inset 0 1px rgba(255,255,255,.035);
+}
+
+.auto-panel::before {
+  content: "";
+
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 0;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(105,216,121,.6),
+    transparent
+  );
+}
+
+.auto-icon {
+  width: 47px;
+  height: 47px;
+
+  margin: 0 auto 13px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 14px;
+
+  color: var(--acc);
+
+  background: var(--acc-dim);
+
+  border: 1px solid rgba(105,216,121,.15);
+}
+
+.auto-panel h2 {
+  font-size: 21px;
+  letter-spacing: -.03em;
+  margin-bottom: 7px;
+}
+
+.auto-panel p {
+  max-width: 600px;
+  margin: 0 auto 21px;
+
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+button {
+  border: 0;
+  cursor: pointer;
+  transition:
+    transform .18s ease,
+    opacity .18s ease,
+    border-color .18s ease,
+    background .18s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: wait;
+}
+
+.auto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-width: 220px;
+
+  padding: 13px 23px;
+
+  border-radius: 11px;
+
+  color: #061008;
+
+  background: linear-gradient(
+    135deg,
+    #83e78d,
+    #4fbe5d
+  );
+
+  font-size: 13px;
+  font-weight: 700;
+
+  box-shadow:
+    0 8px 25px rgba(72,190,88,.16),
+    inset 0 1px rgba(255,255,255,.35);
+}
+
+.auto-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 32px rgba(72,190,88,.22),
+    inset 0 1px rgba(255,255,255,.35);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 10px 15px;
+
+  border-radius: 10px;
+
+  background: var(--acc);
+  color: #071009;
+
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.btn.sec {
+  background: rgba(255,255,255,.025);
+  color: var(--dim);
+  border: 1px solid var(--line);
+}
+
+.btn.sec:hover {
+  color: var(--txt);
+  border-color: var(--line-hover);
+  background: rgba(255,255,255,.04);
+}
+
+.btn.tiny {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+/* =========================
+   PROGRESS
+========================= */
+
+.auto-progress {
+  margin-top: 22px;
+  text-align: left;
+}
+
+.log {
+  max-height: 250px;
+  overflow-y: auto;
+
+  padding: 12px 14px;
+
+  border: 1px solid var(--line);
+  border-radius: 11px;
+
+  background: rgba(0,0,0,.2);
+
+  font-family:
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+
+  font-size: 11px;
+}
+
+.log::-webkit-scrollbar {
+  width: 5px;
+}
+
+.log::-webkit-scrollbar-thumb {
+  background: #28312a;
+  border-radius: 20px;
+}
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+
+  padding: 4px 0;
+
+  color: var(--dim);
+}
+
+.entry .step {
+  color: var(--acc);
+  font-weight: 650;
+}
+
+.entry .step.err {
+  color: var(--red);
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+
+  border: 2px solid rgba(0,0,0,.2);
+  border-top-color: #061008;
+
+  border-radius: 50%;
+
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   RESULT
+========================= */
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: var(--acc);
+}
+
+.success-icon {
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 10px;
+
+  background: var(--acc-dim);
+  color: var(--acc);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 15px;
+
+  padding: 11px 0;
+
+  border-bottom: 1px solid var(--line);
+
+  font-size: 12px;
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.kv b {
+  color: var(--dim);
+  font-weight: 450;
+}
+
+.kv span {
+  color: var(--txt);
+  text-align: right;
+  word-break: break-all;
+}
+
+.tok {
+  padding: 11px 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 9px;
+
+  background: rgba(0,0,0,.22);
+
+  color: var(--dim);
+
+  font-family:
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+
+  font-size: 10px;
+
+  word-break: break-all;
+
+  max-height: 100px;
+  overflow: hidden;
+
+  margin: 8px 0 9px;
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   DIVIDER
+========================= */
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  margin: 30px 0 21px;
+
+  color: var(--muted);
+
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* =========================
+   STEPS
+========================= */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  margin-bottom: 12px;
+
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+
+  background: rgba(255,255,255,.015);
+}
+
+.steps div {
+  position: relative;
+
+  padding: 9px 5px;
+
+  color: var(--muted);
+  text-align: center;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  transition: color .2s, background .2s;
+}
+
+.steps div.on {
+  color: var(--txt);
+  background: var(--acc-dim);
+}
+
+.steps div.done {
+  color: var(--acc);
+}
+
+/* =========================
+   INPUT
+========================= */
+
+label {
+  display: block;
+
+  color: var(--dim);
+
+  font-size: 11px;
+  font-weight: 550;
+
+  margin-bottom: 7px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .input-icon {
+  position: absolute;
+  left: 12px;
+  top: 11px;
+
+  color: var(--muted);
+}
+
+input {
+  width: 100%;
+
+  padding: 11px 13px 11px 39px;
+
+  border: 1px solid var(--line);
+  border-radius: 10px;
+
+  outline: none;
+
+  background: rgba(0,0,0,.22);
+  color: var(--txt);
+
+  font-size: 13px;
+
+  transition:
+    border-color .2s,
+    box-shadow .2s,
+    background .2s;
+
+  margin-bottom: 13px;
+}
+
+input::placeholder {
+  color: #4e5751;
+}
+
+input:focus {
+  border-color: rgba(105,216,121,.5);
+
+  background: rgba(0,0,0,.3);
+
+  box-shadow:
+    0 0 0 3px rgba(105,216,121,.07);
+}
+
+/* =========================
+   MESSAGE
+========================= */
+
+.msg {
+  display: none;
+
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 12px;
+
+  border-radius: 9px;
+
+  font-size: 12px;
+
+  margin-top: 13px;
+}
+
+.msg.err {
+  display: block;
+
+  color: var(--red);
+
+  background: rgba(224,82,82,.07);
+  border: 1px solid rgba(224,82,82,.15);
+}
+
+.msg.ok {
+  display: block;
+
+  color: var(--acc);
+
+  background: rgba(105,216,121,.07);
+  border: 1px solid rgba(105,216,121,.15);
+}
+
+/* =========================
+   FEATURES
+========================= */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+
+  margin-top: 28px;
+}
+
+.feature {
+  padding: 19px;
+
+  border: 1px solid var(--line);
+  border-radius: 15px;
+
+  background: rgba(255,255,255,.018);
+
+  transition:
+    transform .2s,
+    border-color .2s,
+    background .2s;
+}
+
+.feature:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-hover);
+  background: rgba(255,255,255,.025);
+}
+
+.feature-icon {
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 12px;
+
+  border-radius: 9px;
+
+  color: var(--acc);
+  background: var(--acc-dim);
+}
+
+.feature h3 {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.feature p {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+  margin-top: 34px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--line);
+
+  text-align: center;
+
+  color: #3f4741;
+  font-size: 10px;
+}
+
+footer span {
+  color: #515b53;
+}
+
+/* =========================
+   UTILITY
+========================= */
+
+.hide {
+  display: none !important;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 680px) {
+
+  body {
+    padding: 25px 13px 50px;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status {
+    align-self: flex-start;
+  }
+
+  .hero {
+    padding: 24px;
+  }
+
+  .hero h2 {
+    font-size: 23px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+
+  .auto-panel {
+    padding: 25px 18px;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+
+  .kv {
+    grid-template-columns: 95px 1fr;
+  }
+}
+
+@media (max-width: 430px) {
+
+  .brand h1 {
+    font-size: 22px;
+  }
+
+  .steps div {
+    font-size: 9px;
+  }
+
+  .kv {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .kv span {
+    text-align: left;
+  }
+
+  .auto-btn {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+  <div class="brand">
+
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24">
+        <path d="M13 2 4 13h6l-1 9 9-12h-6l1-8z"/>
+      </svg>
+    </div>
+
+    <div>
+      <h1>am <span>/</span> activate</h1>
+      <p>Alight Motion premium activation interface</p>
+    </div>
+
+  </div>
+
+  <div class="status">
+    <span class="status-dot"></span>
+    Active
+  </div>
+
+</header>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <div class="hero-label">
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="M12 3v18"/>
+        <path d="M3 12h18"/>
+        <path d="M5 5l14 14"/>
+        <path d="M19 5 5 19"/>
+      </svg>
+
+      activation service
+
+    </div>
+
+    <h2>Simple activation.<br>Clean interface.</h2>
+
+    <p>
+      Automated and manual activation flows are available below.
+      Choose the workflow you want and follow the displayed steps.
+    </p>
+
+  </div>
+
+</section>
+
+
+<!-- ================= STATS ================= -->
+
+<div class="stats">
+
+  <div class="stat">
+
+    <div class="stat-top">
+
+      <h3>Total Activations</h3>
+
+      <div class="stat-icon">
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <div class="value" id="st-total">-</div>
+
+  </div>
+
+
+  <div class="stat">
+
+    <div class="stat-top">
+
+      <h3>Today</h3>
+
+      <div class="stat-icon">
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </div>
+
+    </div>
+
+    <div class="value" id="st-today">-</div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= AUTO ================= -->
+
+<div class="auto-panel">
+
+  <div class="auto-icon">
+
+    <svg class="icon-lg" viewBox="0 0 24 24">
+      <path d="M13 2 4 13h6l-1 9 9-12h-6l1-8z"/>
+    </svg>
+
+  </div>
+
+  <h2>Auto Premium</h2>
+
+  <p>
+    Automated activation flow with a single action.
+    The server handles the configured workflow and returns the result.
+  </p>
+
+  <button class="auto-btn" id="autoBtn">
+
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="m8 5 11 7-11 7V5z"/>
+    </svg>
+
+    Jalankan Otomatis
+
+  </button>
+
+  <div class="auto-progress hide" id="autoProg">
+
+    <div class="log" id="autoLog"></div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= AUTO RESULT ================= -->
+
+<div class="panel hide" id="autoResult">
+
+  <div class="result-head">
+
+    <div class="success-icon">
+
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6"/>
+      </svg>
+
+    </div>
+
+    <div>
+      <h2>Premium aktif</h2>
+      <div class="hint" style="margin:0">
+        Detail akun berhasil diterima.
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:18px">
+
+    <div class="kv">
+      <b>email</b>
+      <span id="ar-em">-</span>
+    </div>
+
+    <div class="kv">
+      <b>uid</b>
+      <span id="ar-uid">-</span>
+    </div>
+
+    <div class="kv">
+      <b>order</b>
+      <span id="ar-ord">-</span>
+    </div>
+
+    <div class="kv">
+      <b>valid until</b>
+      <span id="ar-until">-</span>
+    </div>
+
+  </div>
+
+  <div style="margin-top:17px">
+
+    <label>id token</label>
+
+    <div class="tok" id="ar-tok">-</div>
+
+    <div class="result-actions">
+
+      <button class="btn sec tiny" id="ar-copy">
+
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="12" height="12" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+
+        copy token
+
+      </button>
+
+      <button class="btn sec tiny" id="ar-again">
+
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/>
+          <path d="M21 3v5h-5"/>
+          <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/>
+          <path d="M3 21v-5h5"/>
+        </svg>
+
+        jalankan lagi
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= DIVIDER ================= -->
+
+<div class="divider">
+  manual mode
+</div>
+
+
+<!-- ================= STEPS ================= -->
+
+<div class="steps">
+
+  <div id="n1" class="on">01 · EMAIL</div>
+  <div id="n2">02 · LINK</div>
+  <div id="n3">03 · DONE</div>
+
+</div>
+
+
+<!-- ================= MANUAL STEP 1 ================= -->
+
+<div class="panel" id="p1">
+
+  <h2>
+
+    <svg class="icon" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </svg>
+
+    Masukkan email
+
+  </h2>
+
+  <p class="hint">
+    Link login dikirim ke alamat email yang dimasukkan.
+  </p>
+
+  <label>EMAIL</label>
+
+  <div class="input-wrap">
+
+    <svg class="icon input-icon" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </svg>
+
+    <input
+      id="em"
+      type="email"
+      placeholder="nama@email.com"
+    >
+
+  </div>
+
+  <button class="btn" id="b1">
+
+    kirim link
+
+    <svg class="icon-sm" viewBox="0 0 24 24">
+      <path d="M5 12h14"/>
+      <path d="m13 6 6 6-6 6"/>
+    </svg>
+
+  </button>
+
+  <div id="m1" class="msg"></div>
+
+</div>
+
+
+<!-- ================= MANUAL STEP 2 ================= -->
+
+<div class="panel hide" id="p2">
+
+  <h2>
+
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </svg>
+
+    Tempel link
+
+  </h2>
+
+  <p class="hint">
+    Link dikirim ke
+    <span id="w-em" style="color:var(--txt)">-</span>.
+  </p>
+
+  <label>VERIFICATION LINK</label>
+
+  <div class="input-wrap">
+
+    <svg class="icon input-icon" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </svg>
+
+    <input
+      id="lk"
+      type="text"
+      placeholder="https://... atau oobCode"
+    >
+
+  </div>
+
+  <div class="result-actions">
+
+    <button class="btn sec" id="b2">
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+
+      kembali
+
+    </button>
+
+    <button class="btn" id="b3">
+
+      verifikasi
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="M5 12h14"/>
+        <path d="m13 6 6 6-6 6"/>
+      </svg>
+
+    </button>
+
+  </div>
+
+  <div id="m2" class="msg"></div>
+
+</div>
+
+
+<!-- ================= MANUAL RESULT ================= -->
+
+<div class="panel hide" id="p3">
+
+  <div class="result-head">
+
+    <div class="success-icon">
+
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6"/>
+      </svg>
+
+    </div>
+
+    <div>
+      <h2>Premium aktif</h2>
+      <div class="hint" style="margin:0">
+        Detail akun di bawah.
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:18px">
+
+    <div class="kv">
+      <b>email</b>
+      <span id="r-em">-</span>
+    </div>
+
+    <div class="kv">
+      <b>uid</b>
+      <span id="r-uid">-</span>
+    </div>
+
+    <div class="kv">
+      <b>order</b>
+      <span id="r-ord">-</span>
+    </div>
+
+  </div>
+
+  <div style="margin-top:17px">
+
+    <label>id token</label>
+
+    <div class="tok" id="r-tok">-</div>
+
+    <div class="result-actions">
+
+      <button class="btn sec tiny" id="b4">
+
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="12" height="12" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+
+        copy token
+
+      </button>
+
+      <button class="btn sec tiny" id="b5">
+
+        <svg class="icon-sm" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/>
+          <path d="M21 3v5h-5"/>
+          <path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/>
+          <path d="M3 21v-5h5"/>
+        </svg>
+
+        aktivasi lain
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= FEATURES ================= -->
+
+<div class="features">
+
+  <div class="feature">
+
+    <div class="feature-icon">
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="M13 2 4 13h6l-1 9 9-12h-6l1-8z"/>
+      </svg>
+
+    </div>
+
+    <h3>One-Click Auto</h3>
+
+    <p>
+      Jalankan workflow otomatis dari satu tombol.
+    </p>
+
+  </div>
+
+
+  <div class="feature">
+
+    <div class="feature-icon">
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+      </svg>
+
+    </div>
+
+    <h3>Manual Mode</h3>
+
+    <p>
+      Flow manual dengan kontrol pada setiap langkah.
+    </p>
+
+  </div>
+
+
+  <div class="feature">
+
+    <div class="feature-icon">
+
+      <svg class="icon-sm" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+
+    </div>
+
+    <h3>Private Flow</h3>
+
+    <p>
+      Informasi sesi ditampilkan hanya pada hasil proses.
+    </p>
+
+  </div>
+
+</div>
+
+
+<footer>
+  send link <span>·</span> verification <span>·</span> enjoy
+</footer>
+
+</div>
+
+
+<script>
+const $ = i => document.getElementById(i)
+
+// =========================
+// STATS
+// =========================
+
+fetch('/api/stats')
+  .then(r => r.json())
+  .then(j => {
+    $('st-total').textContent =
+      Number(j.total || 0).toLocaleString('id-ID')
+
+    $('st-today').textContent =
+      Number(j.today || 0).toLocaleString('id-ID')
+  })
+  .catch(() => {})
+
+
+// =========================
+// MANUAL MODE
+// =========================
+
+const step = n => {
+
+  for (let i = 1; i <= 3; i++) {
+
+    $('p' + i).classList.toggle('hide', i !== n)
+
+    $('n' + i).className =
+      i < n
+        ? 'done'
+        : (i === n ? 'on' : '')
+
+  }
+
+}
+
+
+const say = (id, txt, ok) => {
+
+  const m = $(id)
+
+  m.textContent = txt
+
+  m.className =
+    'msg ' + (ok ? 'ok' : 'err')
+
+}
+
+
+const busy = (b, on, t) => {
+
+  b.disabled = on
+
+  if (t) b.textContent = t
+
+}
+
+
+// =========================
+// SEND LINK
+// =========================
+
+$('b1').onclick = async () => {
+
+  const em = $('em').value.trim()
+
+  if (!em.includes('@')) {
+    return say('m1', 'email gak valid', 0)
+  }
+
+  const b = $('b1')
+
+  busy(b, true, 'mengirim...')
+
+  try {
+
+    const r = await fetch(
+      '/api/send-link',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: em
+        })
+      }
+    )
+
+    const j = await r.json()
+
+    if (j.success) {
+
+      say(
+        'm1',
+        'Link terkirim, cek email',
+        1
+      )
+
+      $('w-em').textContent = em
+
+      setTimeout(() => step(2), 700)
+
+    } else {
+
+      say(
+        'm1',
+        j.message || 'Failed',
+        0
+      )
+
+    }
+
+  } catch {
+
+    say(
+      'm1',
+      'Server Offline',
+      0
+    )
+
+  }
+
+  busy(
+    b,
+    false,
+    'kirim link →'
+  )
+
+}
+
+
+// =========================
+// BACK
+// =========================
+
+$('b2').onclick = () => step(1)
+
+
+// =========================
+// VERIFY
+// =========================
+
+$('b3').onclick = async () => {
+
+  const raw = $('lk').value.trim()
+
+  if (!raw) {
+    return say(
+      'm2',
+      'link kosong',
+      0
+    )
+  }
+
+  const b = $('b3')
+
+  busy(
+    b,
+    true,
+    'verifikasi...'
+  )
+
+  try {
+
+    const r = await fetch(
+      '/api/verify-link',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: $('w-em').textContent,
+          magicLink: raw
+        })
+      }
+    )
+
+    const j = await r.json()
+
+    if (j.success) {
+
+      const d = j.data
+
+      $('r-em').textContent =
+        d.email
+
+      $('r-uid').textContent =
+        d.uid
+
+      $('r-ord').textContent =
+        d.orderId || '-'
+
+      $('r-tok').textContent =
+        d.idToken
+
+      window.__tok =
+        d.idToken
+
+      step(3)
+
+    } else {
+
+      say(
+        'm2',
+        j.message || 'gagal',
+        0
+      )
+
+    }
+
+  } catch {
+
+    say(
+      'm2',
+      'server gak nyambung',
+      0
+    )
+
+  }
+
+  busy(
+    b,
+    false,
+    'verifikasi →'
+  )
+
+}
+
+
+// =========================
+// COPY MANUAL TOKEN
+// =========================
+
+$('b4').onclick = () => {
+
+  navigator.clipboard.writeText(
+    window.__tok || ''
+  )
+
+  $('b4').textContent =
+    'copied'
+
+}
+
+
+// =========================
+// MANUAL AGAIN
+// =========================
+
+$('b5').onclick = () => {
+
+  $('lk').value = ''
+
+  step(1)
+
+}
+
+
+// =========================
+// AUTO MODE
+// =========================
+
+const addLog = (
+  step,
+  msg,
+  isErr
+) => {
+
+  const log = $('autoLog')
+
+  const entry =
+    document.createElement('div')
+
+  entry.className =
+    'entry'
+
+  const icon =
+    isErr ? '×' : '✓'
+
+  entry.innerHTML =
+    `<span class="step${isErr ? ' err' : ''}">
+      ${icon} ${step}
+    </span> — ${msg}`
+
+  log.appendChild(entry)
+
+  log.scrollTop =
+    log.scrollHeight
+
+}
+
+
+$('autoBtn').onclick = async () => {
+
+  const btn =
+    $('autoBtn')
+
+  const prog =
+    $('autoProg')
+
+  const log =
+    $('autoLog')
+
+  const result =
+    $('autoResult')
+
+  btn.disabled = true
+
+  btn.innerHTML = `
+    <span class="spinner"></span>
+    berjalan...
+  `
+
+  prog.classList.remove('hide')
+
+  result.classList.add('hide')
+
+  log.innerHTML = ''
+
+  addLog(
+    'init',
+    'memulai otomasi...'
+  )
+
+  try {
+
+    const r = await fetch(
+      '/api/auto',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json'
+        },
+        body: '{}'
+      }
+    )
+
+    const j = await r.json()
+
+    if (j.log) {
+
+      j.log.forEach(l => {
+
+        addLog(
+          l.step,
+          l.message,
+          l.step === 'error'
+        )
+
+      })
+
+    }
+
+    if (j.success) {
+
+      const d = j.data
+
+      $('ar-em').textContent =
+        d.email
+
+      $('ar-uid').textContent =
+        d.uid
+
+      $('ar-ord').textContent =
+        d.orderId || '-'
+
+      $('ar-until').textContent =
+        d.validUntil || '-'
+
+      $('ar-tok').textContent =
+        d.idToken
+
+      window.__autoTok =
+        d.idToken
+
+      result.classList.remove('hide')
+
+      fetch('/api/stats')
+        .then(r => r.json())
+        .then(j => {
+
+          $('st-total').textContent =
+            Number(
+              j.total || 0
+            ).toLocaleString('id-ID')
+
+          $('st-today').textContent =
+            Number(
+              j.today || 0
+            ).toLocaleString('id-ID')
+
+        })
+        .catch(() => {})
+
+      btn.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="m5 12 4 4L19 6"/>
+        </svg>
+        selesai!
+      `
+
+      btn.style.background =
+        'var(--acc)'
+
+    } else {
+
+      addLog(
+        'error',
+        j.message || 'gagal',
+        true
+      )
+
+      btn.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+        gagal — coba lagi
+      `
+
+      btn.style.background =
+        'var(--red)'
+
+    }
+
+  } catch (e) {
+
+    addLog(
+      'error',
+      'server gak nyambung',
+      true
+    )
+
+    btn.innerHTML = `
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </svg>
+      error
+    `
+
+    btn.style.background =
+      'var(--red)'
+
+  }
+
+  btn.disabled = false
+
+  setTimeout(() => {
+
+    btn.innerHTML = `
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5z"/>
+      </svg>
+      Jalankan Otomatis
+    `
+
+    btn.style.background = ''
+
+  }, 3000)
+
+}
+
+
+// =========================
+// COPY AUTO TOKEN
+// =========================
+
+$('ar-copy').onclick = () => {
+
+  navigator.clipboard.writeText(
+    window.__autoTok || ''
+  )
+
+  $('ar-copy').innerHTML = `
+    <svg class="icon-sm" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"/>
+    </svg>
+    copied
+  `
+
+}
+
+
+// =========================
+// AUTO AGAIN
+// =========================
+
+$('ar-again').onclick = () => {
+
+  $('autoResult')
+    .classList
+    .add('hide')
+
+  $('autoLog').innerHTML = ''
+
+  $('autoProg')
+    .classList
+    .add('hide')
+
+}
+</script>
+
+</body>
+</html>
