@@ -9,7 +9,7 @@
 body {
   background: #070908;
   color: #edf5ee;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
   font-size: 14px;
   line-height: 1.6;
   padding: 32px 18px;
@@ -21,6 +21,7 @@ h1 {
   font-size: 24px;
   margin-bottom: 6px;
   letter-spacing: -0.5px;
+  font-weight: 700;
 }
 h1 span { color: #69d879; }
 p.sub { color: #87948a; font-size: 13px; margin-bottom: 24px; }
@@ -43,9 +44,7 @@ label {
   margin-bottom: 8px;
 }
 
-input, button {
-  font: inherit;
-}
+input, button { font: inherit; }
 
 input {
   width: 100%;
@@ -58,8 +57,12 @@ input {
   font-family: monospace;
   font-size: 12px;
   margin-bottom: 12px;
+  transition: .2s;
 }
-input:focus { border-color: rgba(105,216,121,.5); }
+input:focus {
+  border-color: rgba(105,216,121,.5);
+  box-shadow: 0 0 0 3px rgba(105,216,121,.07);
+}
 
 button {
   padding: 11px 20px;
@@ -70,9 +73,19 @@ button {
   font-weight: 700;
   cursor: pointer;
   transition: .18s;
+  font-size: 13px;
 }
 button:hover { transform: translateY(-1px); }
 button:disabled { opacity: .5; cursor: wait; }
+
+.btn-sec {
+  background: rgba(255,255,255,.025);
+  color: #87948a;
+  border: 1px solid rgba(255,255,255,.075);
+  box-shadow: none;
+  margin-left: 8px;
+}
+.btn-sec:hover { color: #edf5ee; }
 
 .msg {
   padding: 11px 13px;
@@ -94,12 +107,12 @@ button:disabled { opacity: .5; cursor: wait; }
   border: 1px solid rgba(105,216,121,.15);
 }
 
-/* Email list */
 .email {
   padding: 14px;
   border-bottom: 1px solid rgba(255,255,255,.075);
   cursor: pointer;
   transition: .15s;
+  border-radius: 10px;
 }
 .email:hover { background: rgba(255,255,255,.018); }
 .email:last-child { border-bottom: none; }
@@ -108,18 +121,19 @@ button:disabled { opacity: .5; cursor: wait; }
 .email-intro { color: #87948a; font-size: 12px; }
 .email-date { color: #5d675f; font-size: 11px; margin-top: 4px; }
 
-/* Email detail */
 .detail-body {
   padding: 16px;
   background: rgba(0,0,0,.22);
   border-radius: 10px;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.7;
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 500px;
   overflow-y: auto;
+  font-family: monospace;
+  color: #b8c2bb;
 }
 .detail-body a {
   color: #69d879;
@@ -145,7 +159,33 @@ button:disabled { opacity: .5; cursor: wait; }
   border-radius: 4px;
   font-family: monospace;
   font-size: 11px;
+  color: #69d879;
 }
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(0,0,0,.2);
+  border-top-color: #071009;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.footer {
+  margin-top: 32px;
+  text-align: center;
+  color: #3f4741;
+  font-size: 11px;
+}
+.footer a {
+  color: #5d675f;
+  text-decoration: none;
+}
+.footer a:hover { color: #69d879; }
 </style>
 </head>
 <body>
@@ -158,34 +198,63 @@ button:disabled { opacity: .5; cursor: wait; }
     <label>Access Token</label>
     <input id="token" type="text" placeholder="paste token di sini...">
     <button id="load">Muat Inbox</button>
+    <button id="refresh" class="btn-sec" style="display:none">↻ Refresh</button>
     <div id="msg" class="msg"></div>
     <div class="hint">
-      Token bisa kamu dapat setelah menjalankan <b>Auto Premium</b>.
-      Copy nilainya dari field <code>emailToken</code>.
+      Token otomatis terisi jika kamu datang dari tombol <b>Buka Inbox</b> di app.
+      Atau copy nilai <code>emailToken</code> dari response Auto Mode.
     </div>
   </div>
 
   <div class="box" id="listBox" style="display:none">
     <div id="list"></div>
   </div>
+
+  <div class="footer">
+    Powered by <a href="https://duckmail.sbs" target="_blank">DuckMail</a> · Yactivate
+  </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 
-// Ambil token dari URL (?token=xxx) kalau ada
-const urlParams = new URLSearchParams(location.search);
-const urlToken = urlParams.get('token');
+// Parse token dari URL ?token=xxx
+const params = new URLSearchParams(location.search);
+const urlToken = params.get('token');
 if (urlToken) $('token').value = urlToken;
 
-// Save ke localStorage
+// Fallback: localStorage
 const saved = localStorage.getItem('duckmail_token');
-if (saved && !urlToken) $('token').value = saved;
+if (!urlToken && saved) $('token').value = saved;
 
 function say(text, ok) {
   const m = $('msg');
   m.textContent = text;
   m.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : '');
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatBody(body) {
+  const escaped = escapeHtml(body);
+  return escaped.replace(
+    /(https?:\/\/[^\s<>"']+)/g,
+    '<a href="$1" target="_blank" rel="noopener">$1</a>'
+  );
 }
 
 async function loadInbox() {
@@ -195,7 +264,7 @@ async function loadInbox() {
   localStorage.setItem('duckmail_token', token);
   say('Memuat...', true);
   $('load').disabled = true;
-  $('listBox').style.display = 'none';
+  $('load').innerHTML = '<span class="spinner"></span>Memuat...';
 
   try {
     const res = await fetch('/api/inbox?token=' + encodeURIComponent(token));
@@ -203,16 +272,19 @@ async function loadInbox() {
 
     if (!data.success) {
       say(data.message || 'Gagal memuat inbox', false);
+      $('listBox').style.display = 'none';
       return;
     }
 
-    say('', true);
+    say(`${data.messages.length} email ditemukan`, true);
     renderList(data.messages);
     $('listBox').style.display = 'block';
+    $('refresh').style.display = 'inline-block';
   } catch (e) {
     say('Koneksi gagal: ' + e.message, false);
   } finally {
     $('load').disabled = false;
+    $('load').textContent = 'Muat Inbox';
   }
 }
 
@@ -240,7 +312,6 @@ function renderList(messages) {
 }
 
 async function loadDetail(id, el) {
-  // Kalau sudah ada detail, hapus (toggle)
   const existing = el.querySelector('.detail-body');
   if (existing) { existing.remove(); return; }
 
@@ -261,36 +332,13 @@ async function loadDetail(id, el) {
     const body = m.text || m.html || '(kosong)';
     box.innerHTML = formatBody(body);
   } catch (e) {
-    el.querySelector('.detail-body').textContent = 'Error: ' + e.message;
+    const box = el.querySelector('.detail-body');
+    if (box) box.textContent = 'Error: ' + e.message;
   }
 }
 
-function formatBody(body) {
-  // Convert URL jadi clickable
-  const escaped = escapeHtml(body);
-  return escaped.replace(
-    /(https?:\/\/[^\s]+)/g,
-    '<a href="$1" target="_blank" rel="noopener">$1</a>'
-  );
-}
-
-function escapeHtml(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function formatDate(iso) {
-  if (!iso) return '-';
-  const d = new Date(iso);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 $('load').onclick = loadInbox;
+$('refresh').onclick = loadInbox;
 $('token').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') loadInbox();
 });
