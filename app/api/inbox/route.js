@@ -1,15 +1,6 @@
 const express = require('express');
 const router = express.Router();
-
-const DUCKMAIL_BASE = 'https://api.duckmail.sbs';
-
-async function safeFetch(url, options = {}) {
-  const res = await fetch(url, options);
-  const text = await res.text();
-  let json = null;
-  try { json = text ? JSON.parse(text) : null; } catch (_) {}
-  return { ok: res.ok, status: res.status, json, text };
-}
+const duckmail = require('../../../lib/duckmail');
 
 // GET /api/inbox?token=xxx
 router.get('/', async (req, res) => {
@@ -19,12 +10,10 @@ router.get('/', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Token wajib diisi' });
     }
 
-    const r = await safeFetch(`${DUCKMAIL_BASE}/messages`, {
-      headers: { authorization: `Bearer ${token}` },
-    });
+    const r = await duckmail.getMessages(token);
 
     if (!r.ok) {
-      return res.status(r.status).json({
+      return res.status(r.status || 500).json({
         success: false,
         message: `DuckMail error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
       });
@@ -33,7 +22,7 @@ router.get('/', async (req, res) => {
     if (!r.json) {
       return res.status(500).json({
         success: false,
-        message: 'DuckMail balikin response bukan JSON: ' + r.text.slice(0, 200),
+        message: 'DuckMail response bukan JSON: ' + r.text.slice(0, 200),
       });
     }
 
@@ -61,12 +50,10 @@ router.get('/:id', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Token wajib diisi' });
     }
 
-    const r = await safeFetch(`${DUCKMAIL_BASE}/messages/${id}`, {
-      headers: { authorization: `Bearer ${token}` },
-    });
+    const r = await duckmail.getMessageDetail(token, id);
 
     if (!r.ok) {
-      return res.status(r.status).json({
+      return res.status(r.status || 500).json({
         success: false,
         message: `DuckMail error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
       });
