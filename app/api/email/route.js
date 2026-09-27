@@ -1,58 +1,53 @@
 const express = require('express');
 const router = express.Router();
-const fetch = require('node-fetch');
+const crypto = require('crypto');
 
-// Helper to get random domain from tempmail service
-async function getRandomDomain() {
-  try {
-    const res = await fetch('https://tempmail.yandez.my.id/');
-    const html = await res.text();
-    // Extract domains from the list after "Buat Email"
-    // The page shows a list of domains separated by spaces/newlines.
-    // We'll look for words that contain a dot and are likely domains.
-    const domainMatches = html.match(/[a-zA-Z0-9][a-zA-Z0-9\-]*\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?/g);
-    if (domainMatches && domainMatches.length > 0) {
-      // Filter out common non-domains like 'com', 'id', etc.
-      const domains = domainMatches.filter(d => 
-        !['com', 'id', 'net', 'org', 'xyz', 'wiki', 'site', 'shop', 'club', 'online', 'icu', 'io', 'ovh', 'cf', 'ga', 'gq', 'ml', 'tk'].includes(d.split('.').pop()) &&
-        d.split('.').length >= 2
-      );
-      if (domains.length > 0) {
-        return domains[Math.floor(Math.random() * domains.length)];
-      }
-    }
-    // fallback
-    return '247chats.com';
-  } catch (err) {
-    console.error('Failed to fetch tempmail page:', err);
-    return '247chats.com';
+const MAILTM_BASE = 'https://api.mail.tm';
+
+async function createMailAccount() {
+  const domainRes = await fetch(`${MAILTM_BASE}/domains`);
+  const domainData = await domainRes.json();
+  const domains = domainData['hydra:member'] || domainData.data || [];
+  if (!domains.length) throw new Error('mail.tm: no domains available');
+
+  const domain = domains[0].domain;
+  const username = 'neo' + crypto.randomBytes(5).toString('hex');
+  const address = `${username}@${domain}`;
+  const password = crypto.randomBytes(12).toString('base64url') + 'X1!';
+
+  const createRes = await fetch(`${MAILTM_BASE}/accounts`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ address, password }),
+  });
+
+  if (!createRes.ok) {
+    const err = await createRes.text();
+    throw new Error(`mail.tm create failed: ${err}`);
   }
+
+  return { address, password };
 }
 
 // GET /api/email/generate
 router.get('/generate', async (req, res) => {
   try {
-    const domain = await getRandomDomain();
-    const username = 'yaaaaanx';
-    const email = `${username}@${domain}`;
-    // Call tempmail API to generate email
-    const apiRes = await fetch(`https://tempmail.yandez.my.id/api/generate?username=${encodeURIComponent(username)}&domain=${encodeURIComponent(domain)}`);
-    const data = await apiRes.json();
-    if (!data.success) {
-      // If API fails, construct manually
-      return res.json({
-        success: true,
-        email,
-        username,
-        domain,
-        source: 'manual',
-        generated_at: new Date().toISOString()
-      });
-    }
-    res.json(data);
+    const acc = await createMailAccount();
+
+    res.json({
+      success: true,
+      email: acc.address,
+      password: acc.password,
+      mailboxUrl: 'https://mail.tm',
+      source: 'mail.tm',
+      generated_at: new Date().toISOString(),
+    });
   } catch (err) {
-    console.error('Error generating email:', err);
-    res.status(500).json({ success: false, message: 'Internal server error' });
+    console.error('[email/generate]', err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 });
 
