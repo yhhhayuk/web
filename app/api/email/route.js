@@ -4,44 +4,54 @@ const crypto = require('crypto');
 
 const DUCKMAIL_BASE = 'https://api.duckmail.sbs';
 
+async function safeFetch(url, options = {}) {
+  const res = await fetch(url, options);
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch (_) {}
+  return { ok: res.ok, status: res.status, json, text };
+}
+
 async function createDuckMailAccount() {
-  const domainRes = await fetch(`${DUCKMAIL_BASE}/domains`);
-  const domainData = await domainRes.json();
-  const domains = domainData['hydra:member'] || [];
-  if (!domains.length) throw new Error('DuckMail: tidak ada domain tersedia');
+  const domRes = await safeFetch(`${DUCKMAIL_BASE}/domains`);
+  if (!domRes.ok || !domRes.json) {
+    throw new Error(`DuckMail /domains gagal: HTTP ${domRes.status} | ${domRes.text.slice(0, 200)}`);
+  }
+
+  const domains = domRes.json['hydra:member'] || domRes.json.data || [];
+  if (!domains.length) throw new Error('DuckMail: tidak ada domain');
 
   const domain = domains[0].domain;
   const username = 'neo' + crypto.randomBytes(5).toString('hex');
   const address = `${username}@${domain}`;
   const password = crypto.randomBytes(12).toString('base64url') + 'X1!';
 
-  const createRes = await fetch(`${DUCKMAIL_BASE}/accounts`, {
+  const createRes = await safeFetch(`${DUCKMAIL_BASE}/accounts`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address, password }),
   });
 
   if (!createRes.ok) {
-    const errText = await createRes.text();
-    throw new Error(`DuckMail gagal membuat akun: ${errText}`);
+    throw new Error(`DuckMail /accounts gagal: HTTP ${createRes.status} | ${createRes.text.slice(0, 200)}`);
   }
 
-  const tokenRes = await fetch(`${DUCKMAIL_BASE}/token`, {
+  const tokRes = await safeFetch(`${DUCKMAIL_BASE}/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ address, password }),
   });
-  const tokenData = await tokenRes.json();
-  if (!tokenData.token) throw new Error('DuckMail: gagal mendapatkan token');
 
-  return { address, password, token: tokenData.token };
+  if (!tokRes.ok || !tokRes.json?.token) {
+    throw new Error(`DuckMail /token gagal: HTTP ${tokRes.status} | ${tokRes.text.slice(0, 200)}`);
+  }
+
+  return { address, password, token: tokRes.json.token };
 }
 
-// GET /api/email/generate
 router.get('/generate', async (req, res) => {
   try {
     const acc = await createDuckMailAccount();
-
     res.json({
       success: true,
       email: acc.address,
