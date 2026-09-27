@@ -3,8 +3,7 @@ const router = express.Router();
 
 const DUCKMAIL_BASE = 'https://api.duckmail.sbs';
 
-// GET /api/inbox?token=xxx
-// List semua email di inbox
+// GET /api/inbox?token=xxx → list messages
 router.get('/', async (req, res) => {
   try {
     const { token } = req.query;
@@ -43,8 +42,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/inbox/:id?token=xxx
-// Detail satu email (full body)
+// GET /api/inbox/:id?token=xxx → detail satu email
 router.get('/:id', async (req, res) => {
   try {
     const { token } = req.query;
