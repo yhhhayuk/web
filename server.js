@@ -1,25 +1,28 @@
-const express = require('express')
-const path = require('path')
-const apiRoutes = require('./app/api/route')
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const apiRoute = require('./app/api/route');
 
-const app = express()
-const PORT = 3300
+const app = express();
 
-app.use(require('cors')())
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
-app.use(express.static(path.join(__dirname, 'public'), {
-  etag: true,
-  lastModified: true,
-  setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('.css') || filePath.endsWith('.js')) {
-      res.setHeader('Cache-Control', 'no-cache, must-revalidate')
-    }
-  }
-}))
+app.use(cors());
+app.use(express.json());
 
-app.use('/api', apiRoutes)
+// Serve static files dari /public
+app.use(express.static(path.join(__dirname, 'public')));
 
+// API routes
+app.use('/api', apiRoute);
+
+// Root → redirect ke inbox viewer
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'inbox.html'));
+});
+
+const PORT = process.env.PORT || 3300;
 app.listen(PORT, () => {
-  console.log(`server jalan di http://localhost:${PORT}`)
-})
+  console.log(`✓ Server running on http://localhost:${PORT}`);
+  console.log(`✓ Inbox viewer: http://localhost:${PORT}/inbox.html`);
+});
+
+module.exports = app;
