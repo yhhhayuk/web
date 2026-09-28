@@ -1,38 +1,28 @@
 const express = require('express');
 const router = express.Router();
-const duckmail = require('../../../lib/duckmail');
+const tempmail = require('../../../lib/tempmail');
 
-// GET /api/inbox?token=xxx
 router.get('/', async (req, res) => {
   try {
     const { token } = req.query;
-    if (!token) {
-      return res.status(400).json({ success: false, message: 'Token wajib diisi' });
-    }
+    if (!token) return res.status(400).json({ success: false, message: 'Token wajib diisi' });
 
-    const r = await duckmail.getMessages(token);
-
+    const r = await tempmail.getMessages(token);
     if (!r.ok) {
       return res.status(r.status || 500).json({
         success: false,
-        message: `DuckMail error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
+        message: `TempMailPortal error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
       });
     }
 
-    if (!r.json) {
-      return res.status(500).json({
-        success: false,
-        message: 'DuckMail response bukan JSON: ' + r.text.slice(0, 200),
-      });
-    }
-
-    const messages = (r.json['hydra:member'] || r.json.data || []).map((m) => ({
+    const raw = Array.isArray(r.json) ? r.json : (r.json?.messages || []);
+    const messages = raw.map((m) => ({
       id: m.id,
-      from: m.from?.address || m.from || '(unknown)',
+      from: m.from || '(unknown)',
       subject: m.subject || '(no subject)',
-      intro: m.intro || '',
+      intro: m.intro || m.text?.slice(0, 100) || '',
       seen: m.seen || false,
-      createdAt: m.createdAt,
+      createdAt: m.createdAt || m.date,
     }));
 
     res.json({ success: true, messages });
@@ -41,28 +31,17 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/inbox/:id?token=xxx
 router.get('/:id', async (req, res) => {
   try {
     const { token } = req.query;
     const { id } = req.params;
-    if (!token) {
-      return res.status(400).json({ success: false, message: 'Token wajib diisi' });
-    }
+    if (!token) return res.status(400).json({ success: false, message: 'Token wajib diisi' });
 
-    const r = await duckmail.getMessageDetail(token, id);
-
+    const r = await tempmail.getMessageDetail(token, id);
     if (!r.ok) {
       return res.status(r.status || 500).json({
         success: false,
-        message: `DuckMail error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
-      });
-    }
-
-    if (!r.json) {
-      return res.status(500).json({
-        success: false,
-        message: 'DuckMail response bukan JSON: ' + r.text.slice(0, 200),
+        message: `TempMailPortal error: HTTP ${r.status} | ${r.text.slice(0, 200)}`,
       });
     }
 
