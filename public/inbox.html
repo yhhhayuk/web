@@ -7,296 +7,299 @@
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
-  background: #070908;
-  color: #edf5ee;
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
-  padding: 32px 18px;
-  min-height: 100vh;
+  background: #070908; color: #edf5ee;
+  font-family: Inter, system-ui, sans-serif; font-size: 14px;
+  line-height: 1.6; padding: 24px 18px; min-height: 100vh;
 }
-.wrap { max-width: 800px; margin: 0 auto; }
-
-h1 {
-  font-size: 24px;
-  margin-bottom: 6px;
-  letter-spacing: -0.5px;
-  font-weight: 700;
-}
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 22px; margin-bottom: 4px; font-weight: 700; }
 h1 span { color: #69d879; }
-p.sub { color: #87948a; font-size: 13px; margin-bottom: 24px; }
-
+p.sub { color: #87948a; font-size: 12.5px; margin-bottom: 20px; }
+.layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+@media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
 .box {
-  background: #111612;
-  border: 1px solid rgba(255,255,255,.075);
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 16px;
+  background: #111612; border: 1px solid rgba(255,255,255,.075);
+  border-radius: 14px; padding: 18px; margin-bottom: 16px;
 }
-
 label {
-  display: block;
-  color: #87948a;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 8px;
+  display: block; color: #87948a; font-size: 11px;
+  font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 8px;
 }
-
 input, button { font: inherit; }
-
 input {
-  width: 100%;
-  padding: 12px 14px;
-  background: rgba(0,0,0,.22);
-  border: 1px solid rgba(255,255,255,.075);
-  border-radius: 10px;
-  color: #edf5ee;
-  outline: none;
-  font-family: monospace;
-  font-size: 12px;
-  margin-bottom: 12px;
-  transition: .2s;
+  width: 100%; padding: 11px 13px;
+  background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.075);
+  border-radius: 10px; color: #edf5ee; outline: none;
+  font-family: monospace; font-size: 11.5px; margin-bottom: 10px;
 }
-input:focus {
-  border-color: rgba(105,216,121,.5);
-  box-shadow: 0 0 0 3px rgba(105,216,121,.07);
-}
-
+input:focus { border-color: rgba(105,216,121,.5); }
 button {
-  padding: 11px 20px;
-  border: 0;
-  border-radius: 10px;
+  padding: 10px 16px; border: 0; border-radius: 9px;
   background: linear-gradient(135deg, #83e78d, #4fbe5d);
-  color: #071009;
-  font-weight: 700;
-  cursor: pointer;
-  transition: .18s;
-  font-size: 13px;
+  color: #071009; font-weight: 700; cursor: pointer;
+  transition: .18s; font-size: 12.5px;
 }
 button:hover { transform: translateY(-1px); }
 button:disabled { opacity: .5; cursor: wait; }
-
 .btn-sec {
-  background: rgba(255,255,255,.025);
-  color: #87948a;
+  background: rgba(255,255,255,.025); color: #87948a;
   border: 1px solid rgba(255,255,255,.075);
-  box-shadow: none;
-  margin-left: 8px;
 }
-.btn-sec:hover { color: #edf5ee; }
-
+.btn-tiny { padding: 6px 10px; font-size: 11px; border-radius: 7px; }
+.btn-full { width: 100%; }
+.row { display: flex; gap: 8px; align-items: center; }
 .msg {
-  padding: 11px 13px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  margin-top: 12px;
-  display: none;
+  padding: 10px 12px; border-radius: 9px; font-size: 12px;
+  margin-top: 10px; display: none;
 }
-.msg.err {
-  display: block;
-  color: #ef6262;
-  background: rgba(224,82,82,.07);
-  border: 1px solid rgba(224,82,82,.15);
+.msg.err { display: block; color: #ef6262; background: rgba(224,82,82,.07); border: 1px solid rgba(224,82,82,.15); }
+.msg.ok { display: block; color: #69d879; background: rgba(105,216,121,.07); border: 1px solid rgba(105,216,121,.15); }
+.inbox-list { max-height: 500px; overflow-y: auto; margin: -6px -4px; }
+.inbox-list::-webkit-scrollbar { width: 5px; }
+.inbox-list::-webkit-scrollbar-thumb { background: #28312a; border-radius: 20px; }
+.inbox-item {
+  padding: 10px 12px; margin: 4px; border-radius: 9px;
+  border: 1px solid transparent; cursor: pointer;
+  transition: .15s; position: relative;
 }
-.msg.ok {
-  display: block;
-  color: #69d879;
-  background: rgba(105,216,121,.07);
-  border: 1px solid rgba(105,216,121,.15);
+.inbox-item:hover { background: rgba(255,255,255,.025); border-color: rgba(255,255,255,.075); }
+.inbox-item.active { background: rgba(105,216,121,.08); border-color: rgba(105,216,121,.25); }
+.inbox-email { font-size: 12.5px; font-weight: 600; word-break: break-all; }
+.inbox-item.active .inbox-email { color: #69d879; }
+.inbox-meta { font-size: 10.5px; color: #5d675f; margin-top: 2px; }
+.inbox-del {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 6px;
+  display: grid; place-items: center;
+  background: rgba(224,82,82,.12); color: #ef6262;
+  font-size: 12px; opacity: 0; transition: .15s;
 }
-
+.inbox-item:hover .inbox-del { opacity: 1; }
 .email {
-  padding: 14px;
-  border-bottom: 1px solid rgba(255,255,255,.075);
-  cursor: pointer;
-  transition: .15s;
-  border-radius: 10px;
+  padding: 13px; border-bottom: 1px solid rgba(255,255,255,.075);
+  cursor: pointer; border-radius: 9px;
 }
 .email:hover { background: rgba(255,255,255,.018); }
-.email:last-child { border-bottom: none; }
-.email-from { color: #69d879; font-size: 12px; font-weight: 600; }
-.email-subject { font-size: 14px; margin: 4px 0; font-weight: 600; }
-.email-intro { color: #87948a; font-size: 12px; }
-.email-date { color: #5d675f; font-size: 11px; margin-top: 4px; }
-
+.email-from { color: #69d879; font-size: 11.5px; font-weight: 600; }
+.email-subject { font-size: 13.5px; margin: 3px 0; font-weight: 600; }
+.email-intro { color: #87948a; font-size: 11.5px; }
+.email-date { color: #5d675f; font-size: 10.5px; margin-top: 3px; }
 .detail-body {
-  padding: 16px;
-  background: rgba(0,0,0,.22);
-  border-radius: 10px;
-  margin-top: 12px;
-  font-size: 12.5px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-height: 500px;
-  overflow-y: auto;
-  font-family: monospace;
-  color: #b8c2bb;
+  padding: 14px; background: rgba(0,0,0,.22);
+  border-radius: 9px; margin-top: 10px; font-size: 12px;
+  line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+  max-height: 400px; overflow-y: auto;
+  font-family: monospace; color: #b8c2bb;
 }
-.detail-body a {
-  color: #69d879;
-  word-break: break-all;
-}
-
-.empty {
-  padding: 40px 20px;
-  text-align: center;
-  color: #5d675f;
-  font-size: 13px;
-}
-
-.hint {
-  color: #5d675f;
-  font-size: 12px;
-  margin-top: 8px;
-  line-height: 1.6;
-}
-.hint code {
-  background: rgba(255,255,255,.05);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-family: monospace;
-  font-size: 11px;
-  color: #69d879;
-}
-
+.detail-body a { color: #69d879; word-break: break-all; }
+.empty { padding: 30px 16px; text-align: center; color: #5d675f; font-size: 12.5px; }
+.hint { color: #5d675f; font-size: 11.5px; margin-top: 8px; }
+.hint code { background: rgba(255,255,255,.05); padding: 2px 6px; border-radius: 4px; font-family: monospace; color: #69d879; }
 .spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(0,0,0,.2);
-  border-top-color: #071009;
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-  margin-right: 6px;
-  vertical-align: middle;
+  display: inline-block; width: 12px; height: 12px;
+  border: 2px solid rgba(0,0,0,.2); border-top-color: #071009;
+  border-radius: 50%; animation: spin .7s linear infinite;
+  margin-right: 6px; vertical-align: middle;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-.footer {
-  margin-top: 32px;
-  text-align: center;
-  color: #3f4741;
-  font-size: 11px;
+.header-active {
+  color: #69d879; font-size: 12px; margin-bottom: 12px;
+  padding: 8px 10px; background: rgba(105,216,121,.06);
+  border: 1px solid rgba(105,216,121,.15); border-radius: 8px;
+  word-break: break-all;
 }
-.footer a {
-  color: #5d675f;
-  text-decoration: none;
+.header-active b { color: #edf5ee; }
+.badge-count {
+  display: inline-block; padding: 2px 7px; border-radius: 20px;
+  background: rgba(105,216,121,.15); color: #69d879;
+  font-size: 10px; font-weight: 700; margin-left: 6px;
 }
-.footer a:hover { color: #69d879; }
+.footer { margin-top: 24px; text-align: center; color: #3f4741; font-size: 10.5px; }
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <h1>📬 Inbox <span>Viewer</span></h1>
-  <p class="sub">Lihat email sementara dari DuckMail</p>
+  <p class="sub">Kelola semua inbox email sementara</p>
 
-  <div class="box">
-    <label>Access Token</label>
-    <input id="token" type="text" placeholder="paste token di sini...">
-    <button id="load">Muat Inbox</button>
-    <button id="refresh" class="btn-sec" style="display:none">↻ Refresh</button>
-    <div id="msg" class="msg"></div>
-    <div class="hint">
-      Token otomatis terisi jika kamu datang dari tombol <b>Buka Inbox</b> di app.
-      Atau copy nilai <code>emailToken</code> dari response Auto Mode.
+  <div class="layout">
+    <div>
+      <div class="box">
+        <label>Tambah Inbox</label>
+        <input id="tokenInput" type="text" placeholder="paste token...">
+        <div class="row">
+          <button id="addBtn" class="btn-full">+ Tambah</button>
+          <button id="genBtn" class="btn-sec" title="Generate baru">🎲</button>
+        </div>
+        <div class="hint">Paste token dari <code>emailToken</code>.</div>
+        <div id="msg" class="msg"></div>
+      </div>
+
+      <div class="box">
+        <label>Inbox Tersimpan <span class="badge-count" id="count">0</span></label>
+        <div id="inboxList" class="inbox-list">
+          <div class="empty">Belum ada inbox.</div>
+        </div>
+        <button id="clearAll" class="btn-sec btn-tiny btn-full" style="margin-top:10px; display:none">
+          Hapus Semua
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <div id="headerActive" class="header-active" style="display:none"></div>
+        <div class="row" style="margin-bottom:12px; display:none" id="actionRow">
+          <button id="refreshBtn" class="btn-sec btn-tiny">↻ Refresh</button>
+          <button id="copyTokenBtn" class="btn-sec btn-tiny">📋 Copy Token</button>
+        </div>
+        <div id="list">
+          <div class="empty">Pilih inbox dari sidebar.</div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="box" id="listBox" style="display:none">
-    <div id="list"></div>
-  </div>
-
-  <div class="footer">
-    Powered by <a href="https://duckmail.sbs" target="_blank">DuckMail</a> · Yactivate
-  </div>
+  <div class="footer">Powered by TempMailPortal · Yactivate</div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = 'inbox_viewer_list';
+const ACTIVE_KEY = 'inbox_viewer_active';
 
-// Parse token dari URL ?token=xxx
-const params = new URLSearchParams(location.search);
-const urlToken = params.get('token');
-if (urlToken) $('token').value = urlToken;
+let inboxes = [];
+let activeToken = null;
 
-// Fallback: localStorage
-const saved = localStorage.getItem('duckmail_token');
-if (!urlToken && saved) $('token').value = saved;
-
-function say(text, ok) {
-  const m = $('msg');
-  m.textContent = text;
-  m.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : '');
+function loadInboxes() {
+  try { inboxes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { inboxes = []; }
+  activeToken = localStorage.getItem(ACTIVE_KEY);
+}
+function saveInboxes() { localStorage.setItem(STORAGE_KEY, JSON.stringify(inboxes)); }
+function saveActive() {
+  if (activeToken) localStorage.setItem(ACTIVE_KEY, activeToken);
+  else localStorage.removeItem(ACTIVE_KEY);
 }
 
 function escapeHtml(s) {
-  return String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-
 function formatDate(iso) {
   if (!iso) return '-';
   const d = new Date(iso);
   const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getDate()}/${d.getMonth() + 1} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function say(text, ok) {
+  const m = $('msg');
+  m.textContent = text;
+  m.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : '');
+  if (text) setTimeout(() => { m.className = 'msg'; m.textContent = ''; }, 3000);
 }
 
-function formatBody(body) {
-  const escaped = escapeHtml(body);
-  return escaped.replace(
-    /(https?:\/\/[^\s<>"']+)/g,
-    '<a href="$1" target="_blank" rel="noopener">$1</a>'
-  );
-}
-
-async function loadInbox() {
-  const token = $('token').value.trim();
-  if (!token) return say('Token wajib diisi', false);
-
-  localStorage.setItem('duckmail_token', token);
-  say('Memuat...', true);
-  $('load').disabled = true;
-  $('load').innerHTML = '<span class="spinner"></span>Memuat...';
-
-  try {
-    const res = await fetch('/api/inbox?token=' + encodeURIComponent(token));
-    const data = await res.json();
-
-    if (!data.success) {
-      say(data.message || 'Gagal memuat inbox', false);
-      $('listBox').style.display = 'none';
-      return;
-    }
-
-    say(`${data.messages.length} email ditemukan`, true);
-    renderList(data.messages);
-    $('listBox').style.display = 'block';
-    $('refresh').style.display = 'inline-block';
-  } catch (e) {
-    say('Koneksi gagal: ' + e.message, false);
-  } finally {
-    $('load').disabled = false;
-    $('load').textContent = 'Muat Inbox';
+function addInbox(token, email = null) {
+  const existing = inboxes.find((i) => i.token === token);
+  if (existing) {
+    existing.lastAccess = Date.now();
+    if (email) existing.email = email;
+    activeToken = token;
+    saveInboxes(); saveActive(); renderSidebar(); loadMessages();
+    return existing;
   }
+  const item = { token, email: email || '(memuat...)', lastAccess: Date.now(), count: 0 };
+  inboxes.unshift(item);
+  activeToken = token;
+  saveInboxes(); saveActive(); renderSidebar(); loadMessages();
+  return item;
 }
 
-function renderList(messages) {
-  const list = $('list');
-  list.innerHTML = '';
+function removeInbox(token, ev) {
+  if (ev) ev.stopPropagation();
+  if (!confirm('Hapus inbox ini?')) return;
+  inboxes = inboxes.filter((i) => i.token !== token);
+  if (activeToken === token) activeToken = inboxes.length ? inboxes[0].token : null;
+  saveInboxes(); saveActive(); renderSidebar();
+  if (activeToken) loadMessages(); else clearMain();
+}
 
-  if (!messages.length) {
-    list.innerHTML = '<div class="empty">Inbox kosong — belum ada email masuk.</div>';
+function clearAll() {
+  if (!confirm('Hapus semua?')) return;
+  inboxes = []; activeToken = null;
+  saveInboxes(); saveActive(); renderSidebar(); clearMain();
+}
+
+function switchTo(token) {
+  activeToken = token;
+  const item = inboxes.find((i) => i.token === token);
+  if (item) item.lastAccess = Date.now();
+  saveInboxes(); saveActive(); renderSidebar(); loadMessages();
+}
+
+function clearMain() {
+  $('headerActive').style.display = 'none';
+  $('actionRow').style.display = 'none';
+  $('list').innerHTML = '<div class="empty">Pilih inbox dari sidebar.</div>';
+}
+
+function renderSidebar() {
+  const list = $('inboxList');
+  list.innerHTML = '';
+  $('count').textContent = inboxes.length;
+  $('clearAll').style.display = inboxes.length > 1 ? 'block' : 'none';
+
+  if (!inboxes.length) {
+    list.innerHTML = '<div class="empty">Belum ada inbox.</div>';
     return;
   }
 
+  inboxes.forEach((item) => {
+    const div = document.createElement('div');
+    div.className = 'inbox-item' + (item.token === activeToken ? ' active' : '');
+    div.innerHTML = `
+      <div class="inbox-email">${escapeHtml(item.email)}</div>
+      <div class="inbox-meta">
+        ${item.count ? `<span style="color:#69d879">${item.count} email</span> · ` : ''}
+        ${formatDate(new Date(item.lastAccess).toISOString())}
+      </div>
+      <div class="inbox-del" title="Hapus">×</div>
+    `;
+    div.onclick = () => switchTo(item.token);
+    div.querySelector('.inbox-del').onclick = (e) => removeInbox(item.token, e);
+    list.appendChild(div);
+  });
+}
+
+async function loadMessages() {
+  if (!activeToken) return clearMain();
+  const item = inboxes.find((i) => i.token === activeToken);
+  $('headerActive').style.display = 'block';
+  $('headerActive').innerHTML = `<b>${escapeHtml(item?.email || '(unknown)')}</b>`;
+  $('actionRow').style.display = 'flex';
+  $('list').innerHTML = '<div class="empty"><span class="spinner"></span>Memuat...</div>';
+
+  try {
+    const res = await fetch('/api/inbox?token=' + encodeURIComponent(activeToken));
+    const data = await res.json();
+    if (!data.success) {
+      $('list').innerHTML = `<div class="empty">${escapeHtml(data.message || 'Gagal')}</div>`;
+      return;
+    }
+    if (item) { item.count = data.messages.length; saveInboxes(); renderSidebar(); }
+    renderEmails(data.messages);
+  } catch (e) {
+    $('list').innerHTML = `<div class="empty">Error: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderEmails(messages) {
+  const list = $('list');
+  list.innerHTML = '';
+  if (!messages.length) {
+    list.innerHTML = '<div class="empty">Inbox kosong.</div>';
+    return;
+  }
   messages.forEach((m) => {
     const div = document.createElement('div');
     div.className = 'email';
@@ -314,37 +317,78 @@ function renderList(messages) {
 async function loadDetail(id, el) {
   const existing = el.querySelector('.detail-body');
   if (existing) { existing.remove(); return; }
-
   el.insertAdjacentHTML('beforeend', '<div class="detail-body">Memuat...</div>');
-
   try {
-    const token = $('token').value.trim();
-    const res = await fetch(`/api/inbox/${id}?token=${encodeURIComponent(token)}`);
+    const res = await fetch(`/api/inbox/${id}?token=${encodeURIComponent(activeToken)}`);
     const data = await res.json();
-
     const box = el.querySelector('.detail-body');
-    if (!data.success) {
-      box.textContent = 'Gagal memuat: ' + (data.message || 'unknown');
-      return;
-    }
-
+    if (!data.success) { box.textContent = 'Gagal: ' + (data.message || 'unknown'); return; }
     const m = data.message;
     const body = m.text || m.html || '(kosong)';
-    box.innerHTML = formatBody(body);
+    box.innerHTML = escapeHtml(body).replace(/(https?:\/\/[^\s<>"']+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   } catch (e) {
     const box = el.querySelector('.detail-body');
     if (box) box.textContent = 'Error: ' + e.message;
   }
 }
 
-$('load').onclick = loadInbox;
-$('refresh').onclick = loadInbox;
-$('token').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') loadInbox();
-});
+$('addBtn').onclick = async () => {
+  const token = $('tokenInput').value.trim();
+  if (!token) return say('Token wajib diisi', false);
+  say('Memuat...', true);
+  $('addBtn').disabled = true;
+  try {
+    const res = await fetch('/api/inbox?token=' + encodeURIComponent(token));
+    const data = await res.json();
+    if (!data.success) { say(data.message || 'Token tidak valid', false); return; }
+    addInbox(token, '(inbox)');
+    $('tokenInput').value = '';
+    say(`Ditambahkan (${data.messages.length} email)`, true);
+  } catch (e) {
+    say('Gagal: ' + e.message, false);
+  } finally {
+    $('addBtn').disabled = false;
+  }
+};
 
-// Auto-load kalau ada token dari URL
-if (urlToken) loadInbox();
+$('genBtn').onclick = async () => {
+  $('genBtn').disabled = true;
+  say('Membuat inbox...', true);
+  try {
+    const res = await fetch('/api/email/generate');
+    const data = await res.json();
+    if (!data.success) { say(data.message || 'Gagal', false); return; }
+    addInbox(data.token, data.email);
+    say('Inbox baru: ' + data.email, true);
+  } catch (e) {
+    say('Error: ' + e.message, false);
+  } finally {
+    $('genBtn').disabled = false;
+  }
+};
+
+$('refreshBtn').onclick = () => loadMessages();
+$('copyTokenBtn').onclick = () => {
+  if (!activeToken) return;
+  navigator.clipboard.writeText(activeToken);
+  $('copyTokenBtn').textContent = '✓ Disalin';
+  setTimeout(() => { $('copyTokenBtn').textContent = '📋 Copy Token'; }, 1500);
+};
+$('clearAll').onclick = clearAll;
+$('tokenInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('addBtn').click(); });
+
+loadInboxes();
+const urlParams = new URLSearchParams(location.search);
+const urlToken = urlParams.get('token');
+if (urlToken) {
+  addInbox(urlToken, '(dari link)');
+  window.history.replaceState({}, '', location.pathname);
+} else if (inboxes.length > 0) {
+  if (!activeToken) activeToken = inboxes[0].token;
+  renderSidebar(); loadMessages();
+} else {
+  renderSidebar(); clearMain();
+}
 </script>
 
 </body>
