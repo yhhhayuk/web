@@ -18,7 +18,6 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 3300;
 app.listen(PORT, () => {
   console.log(`✓ Server running on http://localhost:${PORT}`);
-  console.log(`✓ Proxy: ${process.env.HTTPS_PROXY ? 'aktif' : 'tidak ada'}`);
 });
 
 module.exports = app;
